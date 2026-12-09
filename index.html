@@ -58,6 +58,16 @@ details.d{margin-left:10px}details.d>summary{cursor:pointer;padding:4px 2px;font
 details.d>summary .n{color:var(--mut);font-weight:400;font-size:12px}
 .mm{border:0;background:none;color:var(--mut);font-size:12px;cursor:pointer;text-decoration:underline;padding:0 0 0 6px}
 .hint{color:var(--mut);font-size:13px;margin:8px 0 0}
+.ckg{font-weight:700;font-size:14px;margin:16px 0 4px;display:flex;justify-content:space-between}.ckg span{color:var(--mut);font-weight:400;font-size:12px}
+.cki{display:flex;gap:8px;align-items:flex-start;padding:2px 0}.cki input{margin:11px 2px 0;width:18px;height:18px;accent-color:var(--ink);flex:none}
+.cki button{flex:1;text-align:left;border:0;background:none;padding:8px 6px;border-radius:8px;cursor:pointer;font-size:14px}.cki button:hover{background:light-dark(#f0ede6,#222934)}
+.cki button.on{background:var(--ink);color:var(--bg)}.cki button.on .m{color:inherit;opacity:.75}.cki .m{display:block;font-size:12px;color:var(--mut)}.cki.done button>b{text-decoration:line-through;opacity:.6}
+#yt{position:fixed;right:72px;top:16px;width:min(330px,calc(100vw - 24px));max-height:min(60vh,520px);display:flex;flex-direction:column;background:var(--solid);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px #0003;z-index:5;overflow:hidden}
+#ytg{display:flex;align-items:center;gap:8px;padding:10px 10px 8px 14px;cursor:grab;touch-action:none;user-select:none;border-bottom:1px solid var(--line)}#ytg b{flex:1;font-size:14px;line-height:1.25}
+#ytb{overflow:auto;padding:6px 10px 12px}#ytb a{display:flex;gap:10px;align-items:flex-start;padding:8px 6px;border-radius:8px;color:inherit;text-decoration:none;font-size:14px;line-height:1.3}#ytb a:hover{background:light-dark(#f0ede6,#222934)}
+.play{flex:none;width:26px;height:19px;border-radius:5px;background:#d4242a;display:grid;place-items:center;margin-top:1px}.play:after{content:"";border-left:7px solid #fff;border-top:4.5px solid transparent;border-bottom:4.5px solid transparent;margin-left:2px}
+#ytb .more{color:var(--mut);font-size:13px}
+@media(max-width:600px){#yt{right:12px;top:12px;max-height:40vh}}
 .flt>summary{cursor:pointer;margin-top:16px}
 #ctl{position:fixed;right:16px;top:16px;display:flex;flex-direction:column;gap:6px;z-index:4}
 #card{position:fixed;right:16px;bottom:16px;width:min(380px,calc(100vw - 32px));max-height:min(70vh,560px);overflow:auto;background:var(--solid);border:1px solid var(--line);border-radius:18px;box-shadow:0 16px 50px #0003;padding:18px;z-index:6;display:none}
@@ -82,7 +92,7 @@ details.d>summary .n{color:var(--mut);font-weight:400;font-size:12px}
 <div id="legend"></div>
 <aside id="menu">
   <div id="grip"><h1>Geschichte 2027<small id="stat">Findbuch</small></h1><button class="ib" id="home" title="Gesamter Ordner" aria-label="Gesamten Ordner zeigen">⌂</button><button class="ib" id="min" aria-label="Menü einklappen">▾</button></div>
-  <div class="tabs"><button class="tab on" data-t="thema">Thema</button><button class="tab" data-t="suche">Suche</button><button class="tab" data-t="ordner">Ordner</button></div>
+  <div class="tabs"><button class="tab on" data-t="thema">Thema</button><button class="tab" data-t="check">Checkliste</button><button class="tab" data-t="suche">Suche</button><button class="tab" data-t="ordner">Ordner</button></div>
   <div class="body">
     <section data-p="thema">
       <form id="mf"><input class="q" id="mq" type="search" placeholder="Thema eingeben …" aria-label="Thema" autocomplete="off"></form>
@@ -90,6 +100,7 @@ details.d>summary .n{color:var(--mut);font-weight:400;font-size:12px}
       <details class="flt"><summary class="lbl">Filter</summary><div class="lbl">Art</div><div class="chips" id="kf"></div>
       <div class="lbl">Material</div><div class="chips" id="rf"></div></details>
     </section>
+    <section data-p="check" hidden><p class="hint">Tippe auf einen Punkt der Vorabitur-Checkliste, dann zeigt die Mindmap passende Quellen und Materialien, und ein eigenes Fenster zeigt passende YouTube-Videos. Mit dem Kästchen hakst du ab (wird nur auf deinem Gerät gespeichert).</p><div id="ck"></div></section>
     <section data-p="suche" hidden>
       <input class="q" id="sq" type="search" placeholder="In allen Texten suchen …" aria-label="Volltextsuche" autocomplete="off">
       <p class="hint" id="sc">Sucht in Titeln, Zusammenfassungen und dem Text der PDFs.</p><ul class="res" id="sr"></ul>
@@ -97,6 +108,7 @@ details.d>summary .n{color:var(--mut);font-weight:400;font-size:12px}
     <section data-p="ordner" hidden><p class="hint">„als Mindmap“ macht aus einem Ordner die Mitte der Karte.</p><div id="tree"></div></section>
   </div>
 </aside>
+<aside id="yt" aria-label="Videos zum Checklisten-Punkt" style="display:none"><div id="ytg"><b id="ytt">Videos</b><button class="ib" id="ytx" aria-label="Videofenster schließen">✕</button></div><div id="ytb"></div></aside>
 <div id="card" role="dialog" aria-label="Karteikarte"></div>
 <script>
 {
@@ -107,7 +119,7 @@ const STOP=new Set('der die das und oder in im zu zum zur von vom mit fuer auf a
 const SYN={'erster weltkrieg':['1 weltkrieg','1wk','ersten weltkrieg','ersten weltkrieges','1914','kriegsbereitschaft','kriegserfahrung','julikrise','grosser krieg'],'zweiter weltkrieg':['2 weltkrieg','2wk','1939'],'weimar':['weimarer republik','weimarer','reichsverfassung'],'ns':['nationalsozialismus','nsdap','hitler','ns staat'],'nationalsozialismus':['nsdap','hitler','ns staat','nationalsozialist','machtuebergabe','machtergreifung'],'nazis':['nsdap','nationalsozialismus','hitler'],'hitlerputsch':['hitler ludendorff putsch'],'kaiserreich':['bismarck','wilhelm','reichsgruendung','1871'],'revolution':['novemberrevolution','revolution 1918','raete','raeterepublik'],'inflation':['1923','hyperinflation','waehrungsreform','krisenjahr'],'versailles':['versailler vertrag','vertrag von versailles','pariser friedensordnung','friedensvertrag'],'weltwirtschaftskrise':['wwk','bruening','bankenkrise','deflation'],'kalter krieg':['kalten krieges','ost west','truman'],'nuernberger prozesse':['nuernberg','jackson','kriegsverbrecher','nachkriegsprozess','lemkin'],'holocaust':['shoah','auschwitz','antisemitismus','judenverfolgung'],'quellenkritik':['quellen','quellenkunde','quelleninterpretation','quellenarbeit'],'karikatur':['karikaturen','bildquellen'],'deutscher bund':['bundesakte','1815','wiener kongress'],'1848':['revolution 1848','paulskirche'],'arbeiterbewegung':['spd','sozialdemokrat','soziale frage','sozialisten'],'zwanziger':['goldene zwanziger','1920er']};
 const PAL=['#2f5fb3','#d2561d','#0e8a7d','#a3359f','#c58a00','#5b8a1e','#c4234a','#2d8fb8','#7b5bd6','#8a6a3c'];
 const KIND={Dokument:'#2f5fb3',Weblink:'#c2621a',Video:'#c4234a',Audio:'#c4234a',Bild:'#0e8a7d'};
-let D,F=[],ROOT;
+let D,F=[],ROOT,PM=new Map();
 const linkOf=f=>f.e==='url'?f.u:(f.id?'https://drive.google.com/file/d/'+f.id+'/view':'');
 const folderLink=p=>'https://drive.google.com/drive/folders/'+((D.folders||{})[p]||ROOT);
 function terms(q){q=norm(q).trim();if(!q)return[];const out=[];let rest=' '+q+' ';
@@ -133,8 +145,10 @@ function makeTree(files,name,strip){const root={id:'r',name,kids:new Map(),files
 function rebuild(){let files,name,strip=0;
   if(mode.t==='topic'){files=search(mode.q).map(r=>r[1]).filter(pass).slice(0,140);name=mode.q;strip=1}
   else if(mode.t==='folder'){files=F.filter(f=>f.p.startsWith(mode.path+'/')&&pass(f));name=mode.name;strip=mode.path.split('/').length}
+  else if(mode.t==='check'){const it=D.cl[mode.g].items[mode.i];files=it.p.map(p=>PM.get(p)).filter(f=>f&&pass(f));name=it.t;
+    if(files.length){const a=files[0].f;strip=a.length;for(const f of files){let k=0;while(k<strip&&f.f[k]===a[k])k++;strip=k}}}
   else{files=F.filter(pass);name='Geschichte 2027'}
-  if(!files.length){tree=null;draw();$('#load').textContent=mode.t==='topic'?`Zu „${mode.q}“ nichts gefunden. Probier ein anderes Wort.`:'Keine Dateien für diese Filter.';$('#load').style.display='grid';return}
+  if(!files.length){tree=null;draw();$('#load').textContent=mode.t==='topic'?`Zu „${mode.q}“ nichts gefunden. Probier ein anderes Wort.`:mode.t==='check'?'Zu diesem Punkt gibt es mit diesen Filtern keine Dateien.':'Keine Dateien für diese Filter.';$('#load').style.display='grid';return}
   $('#load').style.display='none';tree=makeTree(files,name,strip);
   const many=files.length>30;const op=(n,d)=>{n.open=n.root||(mode.t==='home'?d<=1:(!many||d<=1||n.total<=8));n.kids.forEach(k=>op(k,d+1))};op(tree,0);
   draw();fit()}
@@ -218,9 +232,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('#x,[data-topic],
   if(t.dataset.topic){go(t.dataset.topic);return}
   if(t.dataset.fi){show(F[+t.dataset.fi]);return}
   if(t.dataset.mm){e.preventDefault();mode={t:'folder',path:t.dataset.mm,name:t.dataset.name};prevIds=new Set();rebuild()}});
-function go(q){if(innerWidth<=600){menu.classList.add('min');$('#min').textContent='▸'}$('#mq').value=q;mode={t:'topic',q};prevIds=new Set();try{localStorage.setItem('mm-q',q)}catch(e){}rebuild()}
+function go(q){if(innerWidth<=600){menu.classList.add('min');$('#min').textContent='▸'}$('#mq').value=q;mode={t:'topic',q};prevIds=new Set();try{localStorage.setItem('mm-q',q)}catch(e){}rebuild();if(D&&D.cl)ckList()}
 $('#mf').addEventListener('submit',e=>{e.preventDefault();const q=$('#mq').value.trim();q?go(q):home()});
-function home(){mode={t:'home'};$('#mq').value='';prevIds=new Set();try{localStorage.removeItem('mm-q')}catch(e){}rebuild()}$('#home').onclick=home;
+function home(){mode={t:'home'};$('#mq').value='';prevIds=new Set();try{localStorage.removeItem('mm-q')}catch(e){}rebuild();if(D&&D.cl)ckList()}$('#home').onclick=home;
 let stt;$('#sq').addEventListener('input',()=>{clearTimeout(stt);stt=setTimeout(()=>{const q=$('#sq').value.trim();if(!q){$('#sr').innerHTML='';$('#sc').textContent='Sucht in Titeln, Zusammenfassungen und dem Text der PDFs.';return}
   const r=search(q).filter(([,f])=>pass(f));$('#sc').textContent=r.length+' Treffer'+(r.length>80?', die besten 80:':'');
   $('#sr').innerHTML=r.slice(0,80).map(([,f])=>`<li><button data-fi="${f.i}"><i class="dot" style="background:${KIND[f.k]}"></i><span>${esc(f.n)}<span class="m">${esc(f.f.slice(-2).join(' › '))}</span></span></button></li>`).join('')},180)});
@@ -228,15 +242,32 @@ function folderTree(){const root={kids:new Map(),files:[]};F.forEach((f,i)=>{let
   const cnt=n=>n.files.length+[...n.kids.values()].reduce((a,k)=>a+cnt(k),0);const nm=s=>s.replace(/^\d+_/,'').replace(/_/g,' ');
   const rend=n=>[...n.kids.values()].map(k=>`<details class="d"><summary>${esc(nm(k.name))} <span class="n">${cnt(k)}</span><button class="mm" data-mm="${esc(k.path)}" data-name="${esc(nm(k.name))}">als Mindmap</button></summary>${rend(k)}<ul class="res">${k.files.map(i=>`<li><button data-fi="${i}"><i class="dot" style="background:${KIND[F[i].k]}"></i>${esc(F[i].n)}</button></li>`).join('')}</ul></details>`).join('');
   $('#tree').innerHTML=rend(root)}
+let CK=new Set();try{CK=new Set(JSON.parse(localStorage.getItem('mm-ck')||'[]'))}catch(e){}
+function ckList(){const cl=D.cl||[];$('#ck').innerHTML=cl.map((g,gi)=>`<div class="ckg">Checkliste ${esc(g.name)}<span>${g.items.filter((_,ii)=>CK.has(gi+'.'+ii)).length}/${g.items.length}</span></div>`+g.items.map((it,ii)=>{const k=gi+'.'+ii,on=mode.t==='check'&&mode.g===gi&&mode.i===ii;return `<div class="cki${CK.has(k)?' done':''}"><input type="checkbox" data-ckb="${k}" aria-label="Abhaken: ${esc(it.t)}"${CK.has(k)?' checked':''}><button data-ck="${k}" class="${on?'on':''}"><b>${esc(it.t)}</b><span class="m">${it.h?esc(it.h)+' · ':''}${it.p.length} Dateien</span></button></div>`}).join('')).join('')}
+$('#ck').addEventListener('click',e=>{const b=e.target.closest('[data-ck]');if(!b)return;const [g,i]=b.dataset.ck.split('.').map(Number);
+  if(innerWidth<=600){menu.classList.add('min');$('#min').textContent='▸'}mode={t:'check',g,i};prevIds=new Set();rebuild();ckList();ytShow(g,i)});
+$('#ck').addEventListener('change',e=>{const k=e.target.dataset.ckb;if(!k)return;e.target.checked?CK.add(k):CK.delete(k);try{localStorage.setItem('mm-ck',JSON.stringify([...CK]))}catch(x){}ckList()});
+const yt=$('#yt');function ytShow(g,i){const it=D.cl[g].items[i];const own=it.p.map(p=>PM.get(p)).filter(f=>f&&/youtu\.?be/.test(f.u||''));
+  const row=(href,t)=>`<a href="${esc(href)}" target="_blank" rel="noopener"><i class="play"></i><span>${esc(t)}</span></a>`;
+  $('#ytt').textContent='Videos: '+it.t;
+  $('#ytb').innerHTML=(own.length?`<div class="lbl">Aus Herrn Pfeiffers Ordner</div>`+own.map(f=>row(f.u,f.n)).join(''):'')+
+   (it.v&&it.v.length?`<div class="lbl">Auf YouTube gefunden</div>`+it.v.map(([t,id])=>row('https://www.youtube.com/watch?v='+id,t)).join(''):'')+
+   `<a class="more" href="https://www.youtube.com/results?search_query=${encodeURIComponent(it.t+' Geschichte')}" target="_blank" rel="noopener">Mehr auf YouTube suchen ↗</a>`;
+  yt.style.display='flex';$('#ytb').scrollTop=0}
+$('#ytx').onclick=()=>{yt.style.display='none'};
+try{const p=JSON.parse(localStorage.getItem('mm-yt')||'null');if(p&&innerWidth>600){yt.style.left=Math.min(p.l,innerWidth-120)+'px';yt.style.top=Math.min(p.t,innerHeight-80)+'px';yt.style.right='auto'}}catch(e){}
+let ymd=null;$('#ytg').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const r=yt.getBoundingClientRect();ymd={dx:e.clientX-r.left,dy:e.clientY-r.top};$('#ytg').setPointerCapture(e.pointerId)});
+$('#ytg').addEventListener('pointermove',e=>{if(!ymd)return;Object.assign(yt.style,{left:Math.min(innerWidth-80,Math.max(0,e.clientX-ymd.dx))+'px',top:Math.min(innerHeight-50,Math.max(0,e.clientY-ymd.dy))+'px',right:'auto'})});
+$('#ytg').addEventListener('pointerup',()=>{if(!ymd)return;ymd=null;try{localStorage.setItem('mm-yt',JSON.stringify({l:yt.offsetLeft,t:yt.offsetTop}))}catch(e){}});
 const SUG=['Erster Weltkrieg','Revolution 1918','Versailles','Krisenjahr 1923','Weltwirtschaftskrise','Machtübergabe 1933','Bismarck','Deutscher Bund','Quellenkritik','Karikatur'];
 $('#sugg').innerHTML=SUG.map(s=>`<button type="button" class="chip" data-topic="${esc(s)}">${esc(s)}</button>`).join('');
 $('#legend').innerHTML=Object.entries({Dokument:KIND.Dokument,Weblink:KIND.Weblink,'Video/Audio':KIND.Video,Bild:KIND.Bild}).map(([k,c])=>`<span><i class="dot" style="background:${c}"></i> ${k}</span>`).join('')+'<span>Ziehen = verschieben, Scrollen = zoomen</span>';
 (async()=>{try{const res=await fetch('data.json');const rd=res.body.getReader();const parts=[];let got=0;
   for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$('#load').textContent=`Lade Index … ${(got/1e6).toFixed(1)} MB`}
-  D=JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));ROOT=D.root;F=D.files;
+  D=JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));ROOT=D.root;F=D.files;F.forEach(f=>PM.set(f.p,f));
   F.forEach((f,i)=>{f.i=i;f._n=' '+norm(f.n+' '+f.d);f._f=' '+norm(f.f.slice(-2).join(' '));f._g=' '+norm(f.f.slice(0,-2).join(' '));f._t=' '+norm((f.t||[]).join(' '));f._s=' '+norm(f.s);f._x=' '+norm(f.x)});
   $('#stat').textContent=`${F.length} Dateien · ${new Set(F.map(f=>f.f.join('/'))).size} Ordner`;
-  chipRow('#kf',KF,kOn,true);chipRow('#rf',RF,rOn,false);folderTree();
+  chipRow('#kf',KF,kOn,true);chipRow('#rf',RF,rOn,false);folderTree();ckList();
   let q='';try{q=localStorage.getItem('mm-q')||''}catch(e){}q?go(q):home();
  }catch(e){$('#load').textContent='Index konnte nicht geladen werden.'}})();
 }
