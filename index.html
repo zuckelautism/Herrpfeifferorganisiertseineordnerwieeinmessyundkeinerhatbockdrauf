@@ -68,6 +68,11 @@ details.d>summary .n{color:var(--mut);font-weight:400;font-size:12px}
 .play{flex:none;width:26px;height:19px;border-radius:5px;background:#d4242a;display:grid;place-items:center;margin-top:1px}.play:after{content:"";border-left:7px solid #fff;border-top:4.5px solid transparent;border-bottom:4.5px solid transparent;margin-left:2px}
 #ytb .more{color:var(--mut);font-size:13px}
 @media(max-width:600px){#yt{right:12px;top:12px;max-height:40vh}}
+#news{position:fixed;inset:0;z-index:20;background:#0009;display:grid;place-items:center;padding:16px}
+.nbox{width:min(860px,100%);background:var(--solid);border-radius:18px;overflow:hidden;box-shadow:0 20px 60px #0006;display:flex;flex-direction:column;max-height:calc(100vh - 32px)}
+.nhead{display:flex;align-items:center;padding:10px 10px 10px 18px}.nhead b{flex:1;font-size:17px}
+#nv{width:100%;max-height:70vh;background:#000;display:block}
+.nfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 18px;flex-wrap:wrap}.nfoot label{display:flex;gap:8px;align-items:center;color:var(--mut);font-size:14px;cursor:pointer}.nfoot input{width:18px;height:18px;accent-color:var(--ink)}
 .flt>summary{cursor:pointer;margin-top:16px}
 #ctl{position:fixed;right:16px;top:16px;display:flex;flex-direction:column;gap:6px;z-index:4}
 #card{position:fixed;right:16px;bottom:16px;width:min(380px,calc(100vw - 32px));max-height:min(70vh,560px);overflow:auto;background:var(--solid);border:1px solid var(--line);border-radius:18px;box-shadow:0 16px 50px #0003;padding:18px;z-index:6;display:none}
@@ -109,6 +114,9 @@ details.d>summary .n{color:var(--mut);font-weight:400;font-size:12px}
   </div>
 </aside>
 <aside id="yt" aria-label="Videos zum Checklisten-Punkt" style="display:none"><div id="ytg"><b id="ytt">Videos</b><button class="ib" id="ytx" aria-label="Videofenster schließen">✕</button></div><div id="ytb"></div></aside>
+<div id="news" role="dialog" aria-modal="true" aria-label="Was ist neu?" style="display:none"><div class="nbox"><div class="nhead"><b>Was ist neu?</b><button class="ib" id="nx" aria-label="Video schließen">✕</button></div>
+<video id="nv" controls playsinline preload="metadata"><source src="neu.mp4" type="video/mp4"><source src="neu.mov"></video>
+<div class="nfoot"><label><input type="checkbox" id="nno"> Nicht mehr anzeigen</label><button class="btn" id="nok">Schließen</button></div></div></div>
 <div id="card" role="dialog" aria-label="Karteikarte"></div>
 <script>
 {
@@ -259,6 +267,11 @@ try{const p=JSON.parse(localStorage.getItem('mm-yt')||'null');if(p&&innerWidth>6
 let ymd=null;$('#ytg').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const r=yt.getBoundingClientRect();ymd={dx:e.clientX-r.left,dy:e.clientY-r.top};$('#ytg').setPointerCapture(e.pointerId)});
 $('#ytg').addEventListener('pointermove',e=>{if(!ymd)return;Object.assign(yt.style,{left:Math.min(innerWidth-80,Math.max(0,e.clientX-ymd.dx))+'px',top:Math.min(innerHeight-50,Math.max(0,e.clientY-ymd.dy))+'px',right:'auto'})});
 $('#ytg').addEventListener('pointerup',()=>{if(!ymd)return;ymd=null;try{localStorage.setItem('mm-yt',JSON.stringify({l:yt.offsetLeft,t:yt.offsetTop}))}catch(e){}});
+const news=$('#news'),nv=$('#nv');let nvKey='';
+function newsClose(){nv.pause();news.style.display='none';try{if($('#nno').checked)localStorage.setItem('mm-news',nvKey)}catch(e){}}
+nv.addEventListener('loadedmetadata',()=>{nvKey=(nv.currentSrc||'').split('/').pop()+'|'+Math.round(nv.duration||0);let seen='';try{seen=localStorage.getItem('mm-news')||''}catch(e){}if(seen!==nvKey)news.style.display='grid'});
+$('#nx').onclick=newsClose;$('#nok').onclick=newsClose;news.addEventListener('click',e=>{if(e.target===news)newsClose()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&news.style.display!=='none')newsClose()});
 const SUG=['Erster Weltkrieg','Revolution 1918','Versailles','Krisenjahr 1923','Weltwirtschaftskrise','Machtübergabe 1933','Bismarck','Deutscher Bund','Quellenkritik','Karikatur'];
 $('#sugg').innerHTML=SUG.map(s=>`<button type="button" class="chip" data-topic="${esc(s)}">${esc(s)}</button>`).join('');
 $('#legend').innerHTML=Object.entries({Dokument:KIND.Dokument,Weblink:KIND.Weblink,'Video/Audio':KIND.Video,Bild:KIND.Bild}).map(([k,c])=>`<span><i class="dot" style="background:${c}"></i> ${k}</span>`).join('')+'<span>Ziehen = verschieben, Scrollen = zoomen</span>';
